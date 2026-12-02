@@ -1,3 +1,3 @@
-from .board import JobStreet
+from .board import JobStreet, Seek
 
-__all__ = ["JobStreet"]
+__all__ = ["JobStreet", "Seek"]

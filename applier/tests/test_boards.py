@@ -134,3 +134,14 @@ def test_selectors_stay_out_of_the_shared_code() -> None:
         text = path.read_text(encoding="utf-8").lower()
         for marker in suspicious:
             assert marker not in text, f"{path.name} mentions {marker!r}"
+
+
+def test_seek_is_jobstreet_on_seeks_own_host() -> None:
+    from applier.models import Search
+
+    seek = registry.create("seek")
+    url = seek._search_url(Search(board="seek", keywords="ai engineer", date_range=2), 1)
+    assert url == "https://www.seek.com.au/ai-engineer-jobs?page=1&daterange=2"
+    assert seek.listing_for("https://www.seek.com.au/job/123?ref=x").url == (
+        "https://www.seek.com.au/job/123"
+    )

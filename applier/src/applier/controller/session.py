@@ -47,7 +47,7 @@ from rag.settings import get_settings
 
 from .. import boards as board_registry
 from ..answering import Answerer, MemoryAnswerer
-from ..assessment import Assessor, Fit
+from ..assessment import Assessor, Fit, finish_letter
 from ..boards.base import ApplyContext, JobBoard
 from ..config import Config, RunConfig, SearchConfig, save
 from ..config import load as _load
@@ -1654,8 +1654,10 @@ class Session:
         if not self.config.candidate.cover_letter:
             return None
         self._enter_and_publish(job, JobState.WRITING)
-        letter = self.ledger.cached_letter(job.key) or self.assessor.letter(
-            posting.text, self.config.candidate.cover_letter_notes
+        letter = finish_letter(
+            self.ledger.cached_letter(job.key)
+            or self.assessor.letter(posting.text, self.config.candidate.cover_letter_notes),
+            self.config.candidate.name,
         )
         with self._lock:
             job.letter = letter

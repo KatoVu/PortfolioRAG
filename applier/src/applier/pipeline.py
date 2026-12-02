@@ -31,7 +31,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .answering import AnswerProvider
-from .assessment import Assessor, Fit
+from .assessment import Assessor, Fit, finish_letter
 from .boards.base import ApplyContext, JobBoard
 from .config import Config
 from .errors import ApplierError, UnanswerableError
@@ -212,11 +212,12 @@ class ApplyPipeline:
         if shortfall and not options.ignore_fit:
             return self._record(listing, Status.UNFIT, shortfall, report=report, fit=fit, **details)
 
-        letter = (
+        letter = finish_letter(
             self.ledger.cached_letter(listing.key)
             or self.assessor.letter(posting.text, self.config.candidate.cover_letter_notes)
             if self.config.candidate.cover_letter
-            else None
+            else None,
+            self.config.candidate.name,
         )
 
         # A fit this cannot submit, or one the mode keeps for a person: the manual queue,
