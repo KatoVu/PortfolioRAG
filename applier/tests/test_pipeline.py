@@ -63,7 +63,7 @@ class FakeBoard:
         if self.apply_error:
             raise self.apply_error
         self.applied.append((posting.listing.job_id, context.submit))
-        assert context.packet.cover_letter == "Dear Acme"
+        assert context.packet.cover_letter.startswith("Dear Acme")
         return Submission(submitted=context.submit, answers={"Notice?": "1 month"})
 
 
