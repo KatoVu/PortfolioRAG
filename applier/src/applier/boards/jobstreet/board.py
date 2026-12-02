@@ -314,7 +314,7 @@ class JobStreet:
                 return "success"
 
             # Handle external sites
-            if not urlsplit(page.url).netloc.endswith("jobstreet.com"):
+            if urlsplit(page.url).netloc != urlsplit(self.host).netloc:
                 raise NotApplicableError(f"The apply button left JobStreet for {page.url}.")
 
             return None
@@ -656,3 +656,14 @@ def _write_record(record: Path | None, notes: dict[str, dict[str, str]]) -> None
         return
     record.parent.mkdir(parents=True, exist_ok=True)
     record.write_text(json.dumps(notes, indent=2) + "\n")
+
+
+class Seek(JobStreet):
+    """seek.com.au: the same SEEK pages and apply flow as JobStreet, on another host."""
+
+    name = "seek"
+
+    def __init__(self, host: str = "https://www.seek.com.au"):
+        super().__init__()
+        self.host = host.rstrip("/")
+        self.login_url = f"{self.host}/oauth/login"

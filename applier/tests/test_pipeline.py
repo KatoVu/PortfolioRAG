@@ -63,7 +63,7 @@ class FakeBoard:
         if self.apply_error:
             raise self.apply_error
         self.applied.append((posting.listing.job_id, context.submit))
-        assert context.packet.cover_letter == "Dear Acme"
+        assert context.packet.cover_letter.startswith("Dear Acme")
         return Submission(submitted=context.submit, answers={"Notice?": "1 month"})
 
 
@@ -315,3 +315,13 @@ def test_a_posting_with_no_requirements_is_unavailable_not_an_error():
 
     assert _state_for(caught.value) is JobState.UNAVAILABLE
     assert _status_for(caught.value) is Status.UNAVAILABLE
+
+
+def test_letters_lose_citations_and_are_signed_by_the_candidate() -> None:
+    from applier.assessment import finish_letter
+
+    letter = "Built X [#1, #373]. Shipped Y [2].\n\nKind regards,\n\nHoang Hai Binh Vu"
+    assert finish_letter(letter, "Vu Hoang Hai Binh") == (
+        "Built X. Shipped Y.\n\nBest regards,\nVu Hoang Hai Binh"
+    )
+    assert finish_letter(None, "Vu Hoang Hai Binh") is None

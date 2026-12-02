@@ -10,10 +10,11 @@ from collections.abc import Callable
 from typing import Any
 
 from .base import ApplyContext, JobBoard
-from .jobstreet import JobStreet
+from .jobstreet import JobStreet, Seek
 
 BOARDS: dict[str, Callable[..., JobBoard]] = {
     JobStreet.name: JobStreet,
+    Seek.name: Seek,
 }
 
 

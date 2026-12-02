@@ -8,6 +8,7 @@ score are computed in code by rag, and the policy compares them against threshol
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -128,9 +129,29 @@ class Assessor:
 
 def _plain(markdown: str) -> str:
     """The letter as a plain-text box shows it: Markdown emphasis and headings dropped."""
-    import re
 
     text = re.sub(r"^#+\s*", "", markdown, flags=re.MULTILINE)
     text = re.sub(r"(\*\*|__)(.+?)\1", r"\2", text)
     text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"\1", text)
     return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+_CITATION = re.compile(r"[ \t]*\[\s*#?\d+(?:\s*[,;\u2013-]\s*#?\d+)*\s*\]")
+_SIGN_OFF = re.compile(
+    r"^\s*(best|kind|warm|warmest)?\s*regards,?\s*$|^\s*(yours\s+)?sincerely,?\s*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def finish_letter(letter: str | None, name: str) -> str | None:
+    """The letter as sent: no retrieval citations ([1], [#1, #373]), signed by ``name``.
+
+    Applied to cached letters too, so ones written before this rule are fixed on the way out.
+    """
+    if letter is None:
+        return None
+    text = _CITATION.sub("", letter)
+    if (sign_offs := list(_SIGN_OFF.finditer(text))):
+        text = text[: sign_offs[-1].start()]
+    text = re.sub(r"[ \t]+([.,;:])", r"\1", text).rstrip()
+    return f"{text}\n\nBest regards,\n{name}" if name else text
